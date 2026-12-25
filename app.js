@@ -29,7 +29,7 @@ const num=n=>String(n).padStart(2,'0')
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const slug=id=>typeof id==='number'?'lesson/'+id:'project/'+id
 const getItem=id=>lessons[id-1]||projects.find(p=>p.id===id)
-let state={done:[],saved:[],notes:{},last:0},temporary=false
+let state={done:[],saved:[],notes:{},levels:{},last:0},temporary=false
 try{Object.assign(state,JSON.parse(localStorage.getItem('pixel.study.1')||'{}'))}catch{temporary=true}
 let toastTimer
 function toast(t){$('#notice').textContent=t;$('#notice').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#notice').classList.remove('visible'),2600)}
@@ -53,12 +53,13 @@ function stage(i){
   return `<a class="stage" style="--tint:${bg};--tone:${fg}" href="#courses/${i+1}"><div class="stageart"><span>阶段 ${num(i+1)}</span>${badge(i)}</div>
   <h3>${t}</h3><p>${s}</p><div class="stagemeta">${icon('book')}${b-a+1} 节课<span>${a===b?'第 300 课':num(a)+' – '+num(b)}</span></div>${k?`<progress max="${b-a+1}" value="${k}"></progress>`:''}</a>`
 }
+const resumeText=id=>!id?'开始学习':typeof id==='number'?'继续第 '+num(id)+' 课':'继续项目 '+id
 function home(){
  let id=state.last||1
  main.innerHTML=`<section class="hero"><canvas aria-hidden="true"></canvas><div class="copy">
  <h1>从零开始学 <em>Python</em><br>用代码读懂图像</h1>
  <div class="stats"><span>${icon('book')}300 节课程</span><span>${icon('grid')}28 个章节</span><span>${icon('box')}10 个实战项目</span></div>
- <div class="buttons"><a class="btn light" href="#lesson/${id}">${icon('play')}${state.last?'继续第 '+num(id)+' 课':'开始学习'}</a><a class="btn glass" href="#lab">${icon('lab')}图像实验室</a></div></div></section>
+ <div class="buttons"><a class="btn light" href="#${slug(id)}">${icon('play')}${resumeText(state.last)}</a><a class="btn glass" href="#lab">${icon('lab')}图像实验室</a></div></div></section>
  ${heading('学习路线','浏览全部课程')}<div class="stages">${stages.map((s,i)=>stage(i)).join('')}</div>
  ${heading('项目实战','全部项目','projects')}<div class="projectgrid">${projects.slice(0,3).map(projectCard).join('')}</div>`
  paint($('.hero canvas'))
@@ -93,22 +94,24 @@ function controls(id){
 }
 const downloadLink=x=>x.after?`<a href="${x.id}.zip" download class="btn alt">${icon('download')}下载项目</a>`:`<button data-action="notebook" class="btn alt">${icon('download')}下载本课</button>`
 function notepad(x){
- return `<div class="note"><label for="notes">我的笔记</label><span>仅在当前浏览器自动保存</span><textarea id="notes" rows="4" placeholder="我会独立写什么？第一次出错在哪里？明天换什么输入再试一次？">${esc(state.notes[x.id]||'')}</textarea><div class="buttons">${controls(x.id)}</div></div>`
+ return `<div class="note"><label for="notes">我的笔记</label><span>输入时自动保存 · 只写课后小结</span><textarea id="notes" rows="4" placeholder="我会独立写什么？第一次出错在哪里？明天换什么输入再试一次？">${esc(state.notes[x.id]||'')}</textarea>${deviceSync.noteFields(x.id)}<div class="buttons">${controls(x.id)}</div></div>`
 }
 function show(x){
  if(!x)return home()
  current=x
  let project=!!x.after,ch=chapters[x.ch-1]
- if(!project){state.last=x.id;save()}
+ state.last=x.id;save();deviceSync.change('last',String(x.id))
  let k=stages.findIndex(s=>s[1]>=x.id)+1
  const next=projects.find(p=>p.after===x.id)
- let content=project? x.html : `<h2>先理解问题</h2>${x.text}
+ let content=project? guideView(x.id)+x.html : `<h2>先理解问题</h2>${x.text}
+ ${guideView(x.id)}
  <h2>先猜结果，再看答案</h2><p>圆括号里按顺序列出函数的输入。一次算一组，展开核对。</p>
  ${x.tests.map(([a,b],j)=>`<details class="predict"><summary>第 ${j+1} 组　<code>${esc(a)}</code></summary><p>预期结果　<code>${esc(b)}</code></p></details>`).join('')}
  <h2>自己动手</h2><p>在本页可以写下思路。下载本课，在 JupyterLab 中替换 <code>return NotImplemented</code> 并运行自测。<a href="#help">首次使用指南</a></p>
  ${x.setup?code('准备数据和工具',x.setup):''}${code('独立练习',x.stub)}
  <h2>同一题的两种写法</h2><p>先用 A 版追踪中间值，再找出 B 版把哪几步放到了一起。</p>
  <details class="pair"><summary>A　逐步写法</summary>${code('Python',x.a)}</details>
+ ${x.id<=99?'<div id="runtrace"></div>':''}
  <details class="pair"><summary>B　AI 实战写法</summary>${code('Python',x.b)}<h3>怎样从 B 读回 A</h3>${x.compare}</details>
  ${x.demo?`<details class="pair"><summary>实验代码 · 换一组输入</summary>${code('在两版实现之后运行',x.demo)}</details>`:''}
  <h2>换题练习</h2>${x.practice}<details class="pair"><summary>完成后再看参考分析</summary>${x.answer}</details>
@@ -120,18 +123,24 @@ function show(x){
  <section class="prose">${content}</section>
  ${notepad(x)}
  <div class="pages">${project?`<a href="#projects">项目列表</a><a href="#lesson/${x.after}">复习先修课</a>`:`<a href="${x.id>1?'#lesson/'+(x.id-1):'#home'}">${x.id===1?'学习首页':'上一课'}</a><a href="#courses/${k}">本阶段目录</a><a href="${x.id<300?'#lesson/'+(x.id+1):'#project/J10'}">${x.id===300?'毕业项目':'下一课'}</a>`}</div></article>`
- $('#notes').oninput=e=>{state.notes[x.id]=e.target.value;save()}
+ $('#notes').oninput=e=>{state.notes[x.id]=e.target.value;save();deviceSync.change('note:'+x.id,e.target.value)}
+ $('#level').onchange=e=>{state.levels[x.id]=e.target.value;save();deviceSync.change('level:'+x.id,e.target.value)}
+ illustrate(x)
 }
 function mine(){
  let done=state.done.filter(x=>typeof x==='number').length
- main.innerHTML=`<h1>我的学习</h1><p class="lead">已完成 ${done} / 300 课，${state.done.length-done} / 10 个项目。记录只保存在这个浏览器，清除网站数据会移除记录。</p>
- <div class="buttons"><a class="btn primary" href="#lesson/${state.last||1}">${icon('play')}${state.last?'继续第 '+num(state.last)+' 课':'开始学习'}</a>
+ main.innerHTML=`<h1>我的学习</h1><p class="lead">已完成 ${done} / 300 课，${state.done.length-done} / 10 个项目。</p>
+ <div class="buttons"><a class="btn primary" href="#${slug(state.last||1)}">${icon('play')}${resumeText(state.last)}</a>
  <button class="btn alt" data-action="report">${icon('copy')}复制学习小结</button></div>
+ ${deviceSync.panel()}
  ${[['我的收藏',state.saved],['记过笔记',Object.keys(state.notes).filter(id=>state.notes[id].trim())],['已完成',state.done]].map(([name,ids])=>heading(name)+`<div class="panel">${ids.length?ids.map(id=>lessonRow(getItem(id))).join(''):'<p class="empty">在课程或项目页添加记录后，就能在这里找到。</p>'}</div>`).join('')}`
 }
 function help(){
  main.innerHTML=`<article class="reading prose"><h1>学习指南</h1>
  <p>第一次写代码，先从<a href="#lesson/1">第 01 课</a>开始。已经能用循环和条件判断，可以先试<a href="#lesson/4">第 04 课</a>的六格小图。</p>
+ <h2>怎样看图</h2><p>每课都有一组三步图解。用手遮住最后一格，算出答案再核对。展开“想一想”检查换了输入是否还会做。第 01～99 课还能逐行回放 A 版的第一组输入。遇到图表时先辨认坐标、图例或灰度，再把观察结果和图下的解读对照起来。小算例和实验图有时使用不同的输入。</p>
+ <h2>换设备继续学</h2><p>公开课程可直接使用，默认进度存在当前浏览器。站主的个人同步空间只向配对设备开放。先在自己的「编程学习」桌面启动器中选「设备同步 → 新设备配对 → 生成配对码」。手机扫码后点「确认配对」，或在<a href="#mine">我的学习</a>里输入配对码。每台设备单独配对。其他访客请用本机保存功能。</p>
+ <p>配对后，最近课次、收藏、完成、自评和文字笔记会加密同步。笔记按设备保留各自最新一版。切换前等到出现“已加密同步”，断网后会等联网再试。代码格、文件和聊天内容不会自动上传。解除配对后，本机仍保留已下载的记录。请勿在公用电脑上配对。</p>
  <h2>第一个月</h2><p>每天做一个小实验。先预测、再动手、最后对照两种写法。每周第五次合上讲义，用新输入复测。</p>
  <ol><li>第 01～07 课，去掉一幅小图的左右边框，标出达到阈值的亮点。</li><li>第 08～11 课，放大一条扫描线，解释亮点数量和占比各自怎样变化。</li><li>第 12～15 课，构造两个分开的亮点，验证计算出的中心能否落在暗处。</li><li>第 16～23 课，找出每行第一个达标值，保留合法的 0，跳过 None。</li></ol>
  <h2>运行 Python 练习</h2><p>在浏览器中可以阅读、预测、核对答案，或直接在<a href="#lab">图像实验室</a>里调节参数。Python 代码请下载本课 .ipynb 后在 JupyterLab 中运行。每课都带有自己的辅助函数。</p>
@@ -144,7 +153,7 @@ function help(){
  <h2>与 AI 一起复习</h2><p>点击“复制开课语”再粘贴到学习对话里，让老师每次只问一个问题。要同步给 Codex，就在<a href="#mine">我的学习</a>里复制学习小结，核对后自己发送。网页不会向聊天工具发送任何笔记。</p>
  <p>本课程以小型教学例子解释算法。高阶课使用合成数据及随库提供的样本，项目需要在自己的机器上运行验收。第 300 课使用 <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">scikit-learn 手写数字数据</a>。</p></article>`
 }
-function notebook(x){
+async function notebook(x){
  const md=source=>({cell_type:'markdown',metadata:{},source})
  const py=source=>({cell_type:'code',metadata:{},source,execution_count:null,outputs:[]})
  const plain=s=>{const el=document.createElement('div');el.innerHTML=s;el.querySelectorAll('td,th,p,tr,pre,li').forEach(n=>n.append(n.matches('td,th')?'  ':'\n'));return el.textContent}
@@ -152,6 +161,7 @@ function notebook(x){
  let book={nbformat:4,nbformat_minor:4,metadata:{kernelspec:{name:'python3',display_name:'Python 3 (ipykernel)',language:'python'}},cells:[
  md('# '+x.title+'\n\n'+x.aim+'\n\n'+x.theory+'\n\n先运行工具和输入格，尝试独立作答。'),tools,py(x.setup+'\n'+x.examples),
  py(x.stub),py('check(mine, lab_cases)'),md('## A · 逐步写法'),py(x.a+'\n\ncheck(step, lab_cases)'),...(x.id<40?[py('trace_steps(step, lab_cases[0])')]:[]),md('## B · AI 实战写法'),py(x.b+'\n\ncheck(smart, lab_cases)'),md(plain(x.compare)),...(x.demo?[py(x.demo)]:[]),md('## 换题练习\n\n'+plain(x.practice)),py('# 在这里验证你的想法'),md('<details><summary>参考分析</summary>\n\n'+plain(x.answer)+'\n\n</details>')]}
+ book.cells.splice(1,0,await visualCell(x.id))
  download(new Blob([JSON.stringify(book)],{type:'application/x-ipynb+json'}),num(x.id)+'-'+x.title+'.ipynb')
 }
 function download(blob,name){
@@ -237,12 +247,12 @@ document.addEventListener('click',e=>{
  if(action==='report')copy('请按我的记录，用一道新题检查能否独立写 A，解释和改写 B。等我作答后再给提示。\n已完成课号或项目编号　'+(state.done.join('、')||'还未标记')+'\n'+Object.entries(state.notes).filter(([id,n])=>n.trim()).map(([id,n])=>getItem(id).title+'　'+n).join('\n'))
  if(!current)return
  let x=current
- if(action==='notebook')notebook(x)
+ if(action==='notebook')notebook(x).catch(()=>toast('实验图未能载入，请检查网络后重试。'))
  if(action==='tutor')copy('我在学习《'+x.title+'》。'+(x.aim||x.summary)+'\n请用中文，一次只问一题，等我思考和作答。先让我手算一个最小例子。等我尝试后，用两个版本讲解同一个问题。A 写出清晰的中间步骤，B 使用专业 Python 惯用写法。一一解释对应关系和边界条件。最后让我独立改写，换数据复测。')
  if(['done','saved'].includes(action)){
    let arr=state[action],yes=arr.includes(x.id)
    if(yes)arr.splice(arr.indexOf(x.id),1);else arr.push(x.id)
-   save();b.parentElement.innerHTML=controls(x.id)
+   save();deviceSync.change(action+':'+x.id,!yes);b.parentElement.innerHTML=controls(x.id)
  }
 })
 function render(){
@@ -255,3 +265,4 @@ function render(){
 }
 window.addEventListener('hashchange',render)
 render()
+deviceSync.init()

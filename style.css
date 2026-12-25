@@ -133,3 +133,72 @@ dialog::backdrop{background:#15132e80}
 }
 @media(max-width:375px){.stage{padding:11px}.stageart span{font-size:.74rem}.articon{width:40px}.stats svg{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Three-stage diagrams, live traces and experimental results. */
+.walk,.plot,.debugger,.cloudpanel{border:1px solid var(--line);background:#fff;border-radius:18px;margin:26px 0;padding:24px}
+.walktitle,.walktitle>b,.part>div,.plot>div,.imageviewer>div,.assessment,.stepbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.walktitle>b{gap:6px;color:var(--violet);font-size:1rem}
+.prose .walktitle h2{margin:0;padding:0;border:0;font-size:1.24rem}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:20px 0 16px}
+.part{position:relative;border-radius:12px;background:#eeeaff;--shade:#5931b6;padding:15px}
+.part:nth-child(2){background:#def6ef;--shade:#006859}
+.part:nth-child(3){background:#fff0d9;--shade:#974305}
+.part>div{color:var(--shade);font-weight:700;line-height:1.5;font-size:1rem;gap:8px}
+.part b{background:var(--shade);border-radius:6px;padding:3px 6px;font-size:.78rem;color:white}
+.prose .part pre{margin:10px 0 0;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;font:600 .96rem/1.7 Consolas,"Microsoft YaHei UI",monospace;color:#262849;background:none;border-radius:0}
+.part+.part:before{content:"→";position:absolute;left:-26px;width:26px;top:50%;text-align:center;transform:translateY(-50%);color:#8065cf;font-weight:bold}
+.reason strong,.think span{font-size:.96rem;color:#6141c5;margin-right:.7rem}
+.think{border-top:1px dashed #d6d3ee}
+.think summary{padding:15px 23px 0 0;font-size:1rem;line-height:1.7;position:relative}
+.think summary:after{position:absolute;right:0;top:15px}
+.think p{color:#3d4562;margin-bottom:0}
+.plot>div,.imageviewer>div{justify-content:space-between}
+.plot>div span,.imageviewer span{font-size:.9rem;color:var(--muted)}
+.plot>button{display:block;width:100%;cursor:zoom-in}
+.plot img{display:block;max-width:100%;height:auto;margin:15px auto}
+.prose .plot figcaption{color:#3a3656;line-height:1.85;font-size:1rem;text-align:left;background:#f4f3fd;border-radius:10px;padding:13px 16px}
+.imageviewer{width:min(96vw,1440px);max-height:94dvh;padding:18px}
+.imageviewer section{overflow:auto;max-height:66vh}
+.imageviewer img{display:block;margin:10px auto;width:max(100%,750px);object-fit:contain}
+.imageviewer p{margin:12px 0 0}
+.debugger{margin:12px 0 22px;padding:16px}
+.stepbar{gap:8px}
+.stepbar output{margin-left:auto;font-size:.93rem;color:#4c4870;font-variant-numeric:tabular-nums}
+.stepbar button{padding:9px 14px}
+.stepbar button:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+.debugger input{display:block;width:100%;accent-color:var(--violet);height:22px;cursor:pointer;margin:12px 0}
+.tracebody{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;font-size:.94rem;line-height:1.8}
+.prose .tracebody pre,.variables{position:relative;overflow:auto;max-height:365px;padding:12px 0;margin:0}
+.tline{display:block;min-width:100%;width:max-content;padding:2px 12px 2px 0;border-left:4px solid transparent;font-family:Consolas,monospace}
+.tline i{display:inline-block;width:32px;margin-right:14px;text-align:right;font-size:.85rem;font-style:normal;color:#b9b3d4;user-select:none}
+.tline.active{background:#553a96;border-color:#ffc56e}
+.variables{padding:0}
+.variables>div{border-radius:9px;background:#f6f5fd;padding:8px 11px;margin-bottom:8px;font: .93rem/1.5 Consolas,monospace;white-space:pre-wrap}
+.variables b{display:block;letter-spacing:.01em;color:#5448b3}
+.variables small{color:#575978;font-size:.88rem}
+.variables .changed{background:#d8f7ef}.changed b{color:#006c60}
+.cloudpanel{background:linear-gradient(118deg,#f6f2ff,#f1faff);border-color:#dddbf7}
+.cloudpanel h2{font-size:1.35rem}.cloudpanel p{margin:10px 0 15px}
+.cloudpanel small{display:block;color:#555c77;line-height:1.7;margin-top:14px;font-size:.91rem}
+#paircode,#level{min-width:0;max-width:100%;border-radius:10px;border:1px solid #d9d9ef;padding:10px 14px;font:inherit;background:white;color:inherit}
+#paircode{width:16em}
+[data-cloud]{font-weight:600;color:#156560;font-size:.93rem}
+.assessment{margin:15px 0}.assessment [data-cloud]{margin-left:auto}
+.versions{border-top:1px solid var(--line);margin-bottom:12px}
+.versions summary{padding:12px 0;font-size:1rem}
+.versions>div{margin-bottom:8px;padding:12px 16px;background:#f5f6fc;border-radius:9px}
+.versions b{color:#52428f;font-size:.92rem}
+.versions p{white-space:pre-wrap;margin:6px 0}
+@media(max-width:740px){
+ .flow,.tracebody{grid-template-columns:minmax(0,1fr)}
+ .flow{gap:22px;margin-top:14px}
+ .part{padding:12px 16px}
+ .part+.part:before{content:"↓";top:-11px;left:calc(50% - 13px)}
+ .walk,.plot,.debugger,.cloudpanel{padding:15px}
+ .walktitle{display:block}.walktitle>b{margin-bottom:8px}
+ .prose .tracebody pre,.variables{max-height:225px}
+ .stepbar output{margin-left:0;font-size:.86rem}
+ .stepbar .btn{padding:10px 12px}
+ .assessment{gap:10px}.assessment [data-cloud]{margin-left:0;width:100%}
+ #paircode{width:100%}
+}
