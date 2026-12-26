@@ -72,7 +72,7 @@ function courses(k){
   let [lo,hi]=stage||[1,300]
   main.innerHTML=`<h1>全部课程</h1><p class="lead">按学习路线逐章练习，也可以按课号和算法名搜索。</p>
   <div class="catalog"><aside><a href="#courses" class="${!pos?'active':''}">全部章节</a>${stages.map((s,i)=>`<a class="${i+1===pos?'active':''}" href="#courses/${i+1}"><span style="color:${s[5]}">${num(i+1)}</span> ${s[2]}</a>`).join('')}<a href="#help">${icon('book')}学习指南</a></aside>
-  <div>${chapters.map((c,i)=>c.start<lo||c.start>hi?'':`<details class="chapter" ${c.start===lo?'open':''}><summary>第 ${num(i+1)} 章　${c.title}<small>${num(c.start)} – ${num(c.end)}</small></summary><div class="intro"><b>先修</b>　${esc(c.pre)}<br><b>验收</b>　${esc(c.goal)}</div>${lessons.slice(c.start-1,c.end).map(lessonRow).join('')}${projects.filter(x=>x.after>=c.start&&x.after<=c.end).map(x=>`<a class="linkrow" href="#project/${x.id}">${icon('box')}学完第 ${x.after} 课可做　${x.title}</a>`).join('')}</details>`).join('')}</div></div>`
+  <div>${chapters.map((c,i)=>c.start<lo||c.start>hi?'':`<details class="chapter" ${c.start===lo?'open':''}><summary>第 ${num(i+1)} 章　${c.title}<small>${num(c.start)} – ${num(c.end)}</small></summary><div class="intro"><b>先修</b>　${esc(c.pre)}<br><b>验收</b>　${esc(c.goal)}</div>${atlasUI.intro(i+1)}${lessons.slice(c.start-1,c.end).map(lessonRow).join('')}${projects.filter(x=>x.after>=c.start&&x.after<=c.end).map(x=>`<a class="linkrow" href="#project/${x.id}">${icon('box')}学完第 ${x.after} 课可做　${x.title}</a>`).join('')}</details>`).join('')}</div></div>`
 }
 function projectCard(p,i){
  const s=stages[(i+2)%8]
@@ -120,11 +120,13 @@ function show(x){
  ${next?`<a class="linkrow" href="#project/${next.id}">${icon('box')}试试项目 ${next.id}　${next.title}</a>`:''}`
  main.innerHTML=`<article class="reading"><div class="crumb">${project?`<a href="#projects">项目实战</a> / ${x.id}　·　<a href="#lesson/${x.after}">先修第 ${x.after} 课</a>`:`<a href="#courses/${k}">第 ${num(x.ch)} 章　${ch.title}</a> / 第 ${num(x.id)} 课`}</div>
  <h1>${esc(x.title)}</h1><p class="lead">${esc(x.aim||x.summary)}</p><div class="buttons">${downloadLink(x)}<button class="btn alt" data-action="tutor">${icon('code')}复制开课语</button></div>
+ <div id="diagramHost"></div>
  <section class="prose">${content}</section>
  ${notepad(x)}
  <div class="pages">${project?`<a href="#projects">项目列表</a><a href="#lesson/${x.after}">复习先修课</a>`:`<a href="${x.id>1?'#lesson/'+(x.id-1):'#home'}">${x.id===1?'学习首页':'上一课'}</a><a href="#courses/${k}">本阶段目录</a><a href="${x.id<300?'#lesson/'+(x.id+1):'#project/J10'}">${x.id===300?'毕业项目':'下一课'}</a>`}</div></article>`
  $('#notes').oninput=e=>{state.notes[x.id]=e.target.value;save();deviceSync.change('note:'+x.id,e.target.value)}
  $('#level').onchange=e=>{state.levels[x.id]=e.target.value;save();deviceSync.change('level:'+x.id,e.target.value)}
+ atlasUI.attach(x)
  illustrate(x)
 }
 function mine(){
@@ -138,6 +140,7 @@ function mine(){
 function help(){
  main.innerHTML=`<article class="reading prose"><h1>学习指南</h1>
  <p>第一次写代码，先从<a href="#lesson/1">第 01 课</a>开始。已经能用循环和条件判断，可以先试<a href="#lesson/4">第 04 课</a>的六格小图。</p>
+ <h2>读懂算法结构</h2><p>从<a href="#atlas">算法结构图</a>里选一章，或在课程页切换本章的结构图。先找到输入，顺着箭头追到输出。点图中任一模块，或用左右按钮逐个看解读。手机可用「放大阅读」拖动大图。读图自测会让你试着改一条连接，想清楚它会影响什么。</p>
  <h2>怎样看图</h2><p>每课都有一组三步图解。用手遮住最后一格，算出答案再核对。展开“想一想”检查换了输入是否还会做。第 01～99 课还能逐行回放 A 版的第一组输入。遇到图表时先辨认坐标、图例或灰度，再把观察结果和图下的解读对照起来。小算例和实验图有时使用不同的输入。</p>
  <h2>换设备继续学</h2><p>公开课程可直接使用，默认进度存在当前浏览器。站主的个人同步空间只向配对设备开放。先在自己的「编程学习」桌面启动器中选「设备同步 → 新设备配对 → 生成配对码」。手机扫码后点「确认配对」，或在<a href="#mine">我的学习</a>里输入配对码。每台设备单独配对。其他访客请用本机保存功能。</p>
  <p>配对后，最近课次、收藏、完成、自评和文字笔记会加密同步。笔记按设备保留各自最新一版。切换前等到出现“已加密同步”，断网后会等联网再试。代码格、文件和聊天内容不会自动上传。解除配对后，本机仍保留已下载的记录。请勿在公用电脑上配对。</p>
@@ -161,7 +164,7 @@ async function notebook(x){
  let book={nbformat:4,nbformat_minor:4,metadata:{kernelspec:{name:'python3',display_name:'Python 3 (ipykernel)',language:'python'}},cells:[
  md('# '+x.title+'\n\n'+x.aim+'\n\n'+x.theory+'\n\n先运行工具和输入格，尝试独立作答。'),tools,py(x.setup+'\n'+x.examples),
  py(x.stub),py('check(mine, lab_cases)'),md('## A · 逐步写法'),py(x.a+'\n\ncheck(step, lab_cases)'),...(x.id<40?[py('trace_steps(step, lab_cases[0])')]:[]),md('## B · AI 实战写法'),py(x.b+'\n\ncheck(smart, lab_cases)'),md(plain(x.compare)),...(x.demo?[py(x.demo)]:[]),md('## 换题练习\n\n'+plain(x.practice)),py('# 在这里验证你的想法'),md('<details><summary>参考分析</summary>\n\n'+plain(x.answer)+'\n\n</details>')]}
- book.cells.splice(1,0,await visualCell(x.id))
+ book.cells.splice(1,0,await atlasUI.cell(x),await visualCell(x.id))
  download(new Blob([JSON.stringify(book)],{type:'application/x-ipynb+json'}),num(x.id)+'-'+x.title+'.ipynb')
 }
 function download(blob,name){
@@ -259,7 +262,7 @@ function render(){
  let [route='home',id]=location.hash.slice(1).split('/');route=route||'home'
  current=null
  document.querySelectorAll('header a').forEach(a=>a.classList.toggle('active',a.hash==='#'+({lesson:'courses',project:'projects'}[route]||route)))
- ;({home,courses,projects:projectList,lab,mine,help,lesson:()=>show(lessons[+id-1]),project:()=>show(projects.find(x=>x.id===id))}[route]||home)(id)
+ ;({home,courses,atlas:atlasUI.route,projects:projectList,lab,mine,help,lesson:()=>show(lessons[+id-1]),project:()=>show(projects.find(x=>x.id===id))}[route]||home)(id)
  document.title=route==='home'?'像素教室 · Python 与计算机视觉':(main.querySelector('h1')?.textContent||'课程')+' · 像素教室'
  window.scrollTo(0,0)
 }

@@ -1,0 +1,83 @@
+/* Algorithm atlas. Keep small instructional SVGs independent from the header icons. */
+.atlas-intro,.archbar,.archtools,.chaptermap,.archsteps,.atlasitem,.archbar a{display:flex;align-items:center;gap:12px}
+.atlas-intro,.archbar,.atlasitem,.archsteps{justify-content:space-between}
+.atlas-intro{margin:36px 0 26px;flex-wrap:wrap}.atlas-intro .lead{margin:8px 0}
+.atlasgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.atlasgrid section,.archpanel{border-radius:18px;background:white;border:1px solid var(--line);overflow:hidden}
+.atlasgrid section{padding:16px 18px}
+.atlasposter{height:208px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.atlasposter svg,.miniposter svg{width:100%;height:100%}
+.atlasgrid h2{font-size:1.1rem;margin:16px 0 9px}.atlasgrid h2 span{color:var(--violet);margin-right:12px}
+.atlasitem{padding:6px 0;color:#4d526f;font-size:.94rem}.atlasitem span{color:var(--violet)}
+.chaptermap{padding:12px 22px;border-top:1px solid var(--line);background:#fcfcff;line-height:1.55}
+.chaptermap b{margin-left:auto;white-space:nowrap;font-size:.9rem}.chaptermap b,.chaptermap strong{color:var(--violet)}
+.chaptermap span{display:block;font-size:.9rem;color:#484c67;margin-top:3px}
+.miniposter{width:110px;height:74px;background:white;flex:none;border:1px solid var(--line);border-radius:8px}
+.atlaspage{max-width:1180px;margin:auto}
+.archpanel{margin:26px 0;padding:22px;box-shadow:0 3px 18px #35316407}
+.archbar{flex-wrap:wrap;margin-bottom:12px}
+.archbar a{color:var(--violet);font-weight:700;font-size:.97rem;gap:7px}
+.archbar select{max-width:100%;font:inherit;font-size:.95rem;color:#5036a4;background:#f4f0ff;border:1px solid #dfd7fc;padding:8px 10px;border-radius:9px;cursor:pointer;min-height:40px}
+.archbar select:focus-visible{outline:2px solid var(--violet)}
+.archpanel h2{font-size:1.45rem;margin:8px 0;letter-spacing:0}
+.archlead{line-height:1.8;color:#444966;margin-bottom:8px}
+.archtools{gap:8px 18px;flex-wrap:wrap;font-size:.91rem;color:#5b3cc1;font-weight:600}
+.archtools>*{line-height:2.4}.archtools>*:hover{text-decoration:underline}
+.archlesson{margin-left:auto}
+.archbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(214px,26%);align-items:start;gap:14px;margin-top:10px}
+.archcanvas{border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden}
+.archcanvas svg{display:block;width:100%;height:auto}
+.archcanvas [data-node]{cursor:pointer;outline:none}
+.archcanvas [data-node]:hover,.archcanvas [data-node]:focus-visible{filter:drop-shadow(0 2px 4px #4e369655)}
+.archcanvas [data-node][aria-pressed=true] > :is(circle, rect),.archcanvas [data-node]:focus-visible > :is(circle, rect){stroke:#5226d7;stroke-width:3.2px}
+.archcanvas [data-node][aria-pressed=true] > rect~rect{stroke-width:0}
+.archcanvas [data-node][aria-pressed=true]{filter:drop-shadow(0 2px 4px #5226d744)}
+.archcanvas .lit path:first-child{stroke-width:3.4px}
+.inspector{background:#f5f3fe;border-radius:12px;padding:15px;color:#2d2946;align-self:start}
+.stephint{font-size:.84rem;color:#665c84;line-height:1.55}
+.archsteps{margin:11px 0 13px;font-size:.94rem;font-variant-numeric:tabular-nums}
+.archsteps output{font-weight:700;color:#5738bc}
+.archsteps button{width:40px;height:38px;line-height:1;font-size:1.25rem;font-weight:700;color:#fff;background:var(--violet);border-radius:10px}
+.archsteps button:disabled{cursor:default;color:#796b9c;background:#e7e2f5}
+.archinfo h3{font-size:1.04rem;line-height:1.6;margin:6px 0 8px;color:#402790}
+.archinfo p{font-size:.96rem;line-height:1.85;overflow-wrap:anywhere}
+.archchallenge{border-top:1px dashed #d5d3e8;margin-top:16px}
+.archchallenge summary{position:relative;font-size:1rem;line-height:1.8;padding:16px 22px 0 0}
+.archchallenge summary:after{position:absolute;right:0;top:16px}
+.archchallenge b{margin-right:13px;color:var(--violet)}.archchallenge p{margin-top:10px;line-height:1.85}
+.archrefs{color:#676986;font-size:.89rem;margin-top:14px;overflow-wrap:anywhere}.archrefs a{color:#5341ad}
+.archdialog{width:min(96vw,1370px);max-width:none;max-height:96dvh;padding:16px}
+.archdialog .archbar{flex-wrap:nowrap}.archdialog button{flex-shrink:0}
+.archdialog .archcanvas{overflow:auto;max-height:calc(94dvh - 100px);overscroll-behavior:contain}
+.archdialog .archcanvas svg{min-width:820px}
+.archdialog .archinfo{max-height:54dvh;overflow:auto}
+@media(max-width:1080px){
+ .atlasgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:880px){
+ .archbody{grid-template-columns:minmax(0,1fr)}
+ .stephint{float:left;line-height:38px}
+ .archsteps{margin:0 0 8px auto;width:164px}
+ .archinfo{clear:both}
+ .archdialog .archcanvas{max-height:54dvh}
+ .archdialog .archinfo{max-height:19dvh}
+}
+@media(max-width:660px){
+ .atlasgrid{grid-template-columns:minmax(0,1fr)}.atlasposter{height:175px}
+ .archbar select{width:100%;font-size:.9rem}
+ .archpanel{padding:14px 12px}.archpanel h2{font-size:1.17rem;margin:6px 0}
+ .archcanvas{margin:0 -5px}.archlead{font-size:.97rem}.archbar{gap:8px}
+ .archtools{font-size:.87rem;gap:0 13px}.archlesson{margin-left:0}
+ .archbody{gap:9px}.inspector{padding:12px}.stephint{float:none;line-height:1.4}
+ .archsteps{margin:9px 0;width:auto}.archinfo p{font-size:.95rem}
+ .archdialog{padding:10px 12px}.archdialog .stephint{display:none}
+ .archdialog .archbar{font-size:.93rem;line-height:1.45}
+ .archdialog .archcanvas{max-height:47dvh}.archdialog .archsteps{margin-top:0}
+ .chaptermap{gap:9px;padding:12px}.miniposter{width:74px;height:59px}
+ .chaptermap span{font-size:.83rem}.chaptermap strong{font-size:.92rem}
+}
+@media(max-width:380px){nav{gap:4px}nav a{font-size:.82rem}}
+
+
+#atlasQuery{background:white;padding:12px 16px;border:1px solid #d6d4e8;border-radius:12px;width:100%;margin-bottom:20px;color:#392d64}
+#atlasQuery::placeholder{color:#676986;font-size:.93rem}
