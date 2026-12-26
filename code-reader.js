@@ -3,7 +3,7 @@ const codeReader=(()=>{
  const {groups,index,example}=coursesByCode
  const figs=Object.values(groups).flat()
  const parts=['a','b','demo','setup']
- const kinds=['A 逐步写法','B AI 实战写法','D 演示','S 准备代码','Transformer 源码']
+ const kinds=['A 逐步写法','B AI 实战写法','D 演示','S 准备代码','Transformer 源码','运行版']
  const jump=(id,k=1)=>'#map/'+id+'/'+k
  const size=figs.length
  const num3=x=>String(x).padStart(3,'0')
@@ -11,14 +11,15 @@ const codeReader=(()=>{
    const [a,b=a]=r.split('-').map(Number)
    return Array.from({length:b-a+1},(_,i)=>a+i)
  }):[]
- const src=(id,k)=>k===4?example:lessons[id-1][parts[k]]
+ const src=(id,k)=>k===5?flowData[id].src:k===4?example:lessons[id-1][parts[k]]
  const lines=(id,k)=>src(id,k).trimEnd().split(/\r?\n/)
  function traces(d){
    if(d.id)return d.notes.map(n=>n[3].flatMap((ref,k)=>ref?[{id:d.id,k,ref,rows:split(ref)}]:[]))
-   return index[d.chapterKey].map(s=>{
-     if(s[0]==='=')return [{sample:s.slice(1).replaceAll('; ','\n')}]
-     const [key,ref]=s.split(':')
-     return [{id:key==='T'?0:Number(key.slice(0,-1)),k:key==='T'?4:'abds'.indexOf(key.slice(-1)),ref,rows:split(ref)}]
+   return index[d.chapterKey].map((s,i)=>{
+     const [key,ref]=s.split(':'),span=flowData[d.chapterKey]?.spans[i+1]
+     const links=span?[{id:d.chapterKey,k:5,ref:span,rows:split(span)}]:[]
+     if(key!=='F')links.push({id:key==='T'?0:Number(key.slice(0,-1)),k:key==='T'?4:'abds'.indexOf(key.slice(-1)),ref,rows:split(ref)})
+     return links
    })
  }
  function addIndex(root){
@@ -85,7 +86,7 @@ const codeReader=(()=>{
        <a href="${solo?'#lesson/'+id:jump(id,n)}">${solo?'进入第 '+num3(id)+' 课':'单独打开'} ↗</a>
      </div>
      <div class="archbody"></div>
-     <div class="maplinks"><b>本章总览</b>${cross.map(([g,i])=>`<a href="#atlas/${x.ch}/${i+1}">${esc(g.title)} ↗</a>`).join('')}</div>
+     <div class="maplinks"><b>本章总览</b>${cross.map(([g,i])=>`<a href="#atlas/${x.ch}/${i+1}">${flowData[x.ch+"/"+(i+1)]?"▶ 演示 · ":""}${esc(g.title)} ↗</a>`).join('')}</div>
    </section>`
    if(!solo)host.querySelectorAll('[data-map]').forEach(btn=>btn.onclick=e=>{
      if(e.ctrlKey||e.metaKey||e.shiftKey)return
@@ -98,7 +99,7 @@ const codeReader=(()=>{
    const gs=figs.filter(g=>g.id>=d.lo&&g.id<=d.hi)
    const list=gs.map(g=>`<a href="${jump(g.id,g.n)}">${num3(g.id)} · ${esc(g.title)}</a>`).join('')
    host.querySelector('.archbody').insertAdjacentHTML('afterend',`<details class="maplinks"><summary>按算法查看本图相关课程 · ${gs.length} 张</summary><div>${list}</div></details>`)
-   if(d.chapterKey==='21/1')host.querySelector('.archtools').insertAdjacentHTML('beforeend','<a download href="transformer.py">下载可运行的 PyTorch 示例 ↓</a>')
+   if(d.chapterKey==='21/1')host.querySelector('.archtools').insertAdjacentHTML('beforeend','<a download href="transformer.py">原版训练程序 ↓</a>')
  }
 
 
@@ -115,7 +116,7 @@ const codeReader=(()=>{
      const text=lines(id,k)
      const ids=text.map((_,j)=>refs.flatMap((ms,i)=>ms.some(m=>m.k===k&&m.id===id&&m.rows.includes(j+1))?[i]:[]))
      const tab=refs[current].map(m=>`<button data-part="${m.k}" aria-pressed="${m.k===k}">${kinds[m.k]} <b>${m.ref}</b></button>`).join('')
-     const location=k===4?'transformer.py':`第 ${num3(id)} 课`
+     const location=k===5?flowData[id].name+'.py':k===4?'transformer.py':`第 ${num3(id)} 课`
      const rowsHTML=text.map((s,i)=>{
        const hit=rows.includes(i+1),active=ids[i].length>0
        const numbered=`<span class="ln">${i+1}</span><code>${highlight(s)||' '}</code>`
@@ -143,12 +144,6 @@ const codeReader=(()=>{
    return n=>{
      current=n
      const ms=refs[n]
-     pane.hidden=!!ms[0].sample
-     if(ms[0].sample){
-       pane.innerHTML=''
-       note.insertAdjacentHTML('beforeend',`<div class="cm-sample"><b>补充示例</b><pre>${esc(ms[0].sample)}</pre>假定相关变量与层已定义。此处为独立示意，课内没有直接对应行。</div>`)
-       return
-     }
      if(!chapter){
        const snippets=ms.map(({k,ref,id,rows})=>{
          const t=lines(id,k)
@@ -166,7 +161,7 @@ const codeReader=(()=>{
        const t=lines(id,k)
        const excerpt=rows.map(j=>t[j-1])
        const left=Math.min(...excerpt.filter(s=>s.trim()).map(s=>s.length-s.trimStart().length))
-       const label=k===4?'transformer.py':`第 ${num3(id)} 课 · ${kinds[k]}`
+       const label=k===5?flowData[id].name+'.py':k===4?'transformer.py':`第 ${num3(id)} 课 · ${kinds[k]}`
        note.insertAdjacentHTML('beforeend',`<div class="cm-sample"><b>${label} · ${ref}</b><pre>${esc(excerpt.map(l=>l.slice(left)).join('\n'))}</pre><button data-see>查看上下文 ↓</button></div>`)
        note.querySelector('[data-see]').onclick=()=>pane.scrollIntoView({block:'nearest'})
      }

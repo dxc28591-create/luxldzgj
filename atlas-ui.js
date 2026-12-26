@@ -11,13 +11,13 @@ const atlasUI=(()=>{
  function directory(){
    main.innerHTML=`<div class="atlas-intro"><div><h1>算法结构图</h1>
    <p class="lead">300 课 · ${codeReader.size} 张逐课图 · ${total} 张章节总览。点模块读代码，点行号找模块。</p></div>
-   <div class="buttons"><a href="architecture.zip" download class="btn alt">${icon('download')}章节图包</a><a href="algorithms.zip" download class="btn alt">${icon("download")}算法图与代码</a><a href="${link(21)}" class="btn primary">${icon('grid')}读懂 Transformer</a></div></div>
+   <div class="buttons"><a class="btn primary" href="#flows">${icon("play")}算法演示 · 106 题</a><a href="architecture.zip" download class="btn alt">${icon('download')}章节图包</a><a href="algorithms.zip" download class="btn alt">${icon("download")}算法图与代码</a><a href="${link(21)}" class="btn primary">${icon('grid')}读懂 Transformer</a></div></div>
    <input type="search" id="atlasQuery" placeholder="输入章号、三位课号或算法名，如 21、220、U-Net" aria-label="按章号或算法名查图">
    <p id="atlasEmpty" hidden>没有匹配的结构图，请更换关键词。</p>
    <div class="atlasgrid">${all.map(([ch,diagrams])=>`<section>
    <a href="${link(ch)}"><div class="atlasposter">${diagrams[0].svg}</div>
    <h2><span>${num(ch)}</span>${esc(chapters[ch-1].title)}</h2></a>
-   ${diagrams.map((d,k)=>`<a class="atlasitem" href="${link(ch,k)}">${esc(d.title)}<span>↗</span></a>`).join('')}</section>`).join('')}</div>`
+   ${diagrams.map((d,k)=>`<a class="atlasitem" href="${link(ch,k)}">${esc(d.title)}<span>${flowData[ch+"/"+(k+1)]?"▶ 回放":"↗"}</span></a>`).join('')}</section>`).join('')}</div>`
    codeReader.addIndex(main)
  }
  function route(id){
@@ -42,13 +42,14 @@ const atlasUI=(()=>{
      <h2>${esc(d.title)}</h2><p class="archlead">${esc(d.lead)}</p>
      <div class="archtools"><button data-expand>放大阅读</button><button data-export>下载 SVG</button>
       ${solo?'':`<a href="${link(ch,k)}">单独打开 ↗</a>`}
+      ${flowData[d.chapterKey]?'<a href="#flows">全部算法演示 ↗</a>':''}
       <a class="archlesson" href="#lesson/${d.lo}">关联课 ${num(d.lo)}${d.hi===d.lo?'':'–'+num(d.hi)}</a>
      </div>
      <div class="archbody"></div>
      <details class="archchallenge"><summary><b>读图自测</b>${esc(d.quiz[0])}</summary><p>${esc(d.quiz[1])}</p></details>
      ${d.sources.length?`<div class="archrefs">原文对照　${d.sources.map(([t,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('　')}</div>`:''}
    </section>`
-   const sel=host.querySelector('select')
+   const sel=host.querySelector('.archbar select')
    if(sel)sel.onchange=()=>{
      if(solo) location.hash=link(ch,+sel.value)
      else {mount(host,ch,+sel.value);host.querySelector('select').focus({preventScroll:true})}
@@ -60,6 +61,7 @@ const atlasUI=(()=>{
    host.querySelector('[data-export]').onclick=()=>download(new Blob([d.svg],{type:'image/svg+xml;charset=utf-8'}),filename)
    const reader=explore(host.querySelector('.archbody'),d)
    host.querySelector('[data-expand]').onclick=()=>{
+     reader.pause?.()
      const dlg=document.createElement('dialog')
      dlg.className='archdialog'
      dlg.setAttribute('aria-label',d.title)
@@ -74,6 +76,7 @@ const atlasUI=(()=>{
    }
  }
  function explore(body,d,start=0,full=false){
+   if(flowData[d.chapterKey])return flowPlayer.explore(body,d,start,full)
    body.innerHTML=`<div class="archcanvas">${d.svg}</div>
      <div class="inspector"><div class="stephint">点击图中模块，或按顺序读图</div>
      <div class="archsteps"><button aria-label="上一个模块">←</button><output></output><button aria-label="下一个模块">→</button></div>

@@ -59,7 +59,7 @@ function home(){
  main.innerHTML=`<section class="hero"><canvas aria-hidden="true"></canvas><div class="copy">
  <h1>从零开始学 <em>Python</em><br>用代码读懂图像</h1>
  <div class="stats"><span>${icon('book')}300 节课程</span><span>${icon('grid')}28 个章节</span><span>${icon('box')}10 个实战项目</span></div>
- <div class="buttons"><a class="btn light" href="#${slug(id)}">${icon('play')}${resumeText(state.last)}</a><a class="btn glass" href="#lab">${icon('lab')}图像实验室</a></div></div></section>
+ <div class="buttons"><a class="btn light" href="#${slug(id)}">${icon('play')}${resumeText(state.last)}</a><a class="btn glass" href="#lab">${icon('lab')}图像实验室</a><a class="btn glass" href="#flows">${icon("grid")}算法演示</a></div></div></section>
  ${heading('学习路线','浏览全部课程')}<div class="stages">${stages.map((s,i)=>stage(i)).join('')}</div>
  ${heading('项目实战','全部项目','projects')}<div class="projectgrid">${projects.slice(0,3).map(projectCard).join('')}</div>`
  paint($('.hero canvas'))
@@ -140,6 +140,7 @@ function mine(){
 function help(){
  main.innerHTML=`<article class="reading prose"><h1>学习指南</h1>
  <p>第一次写代码，先从<a href="#lesson/1">第 01 课</a>开始。已经能用循环和条件判断，可以先试<a href="#lesson/4">第 04 课</a>的六格小图。</p>
+ <h2>逐步追踪数据</h2><p>在<a href="#flows">算法演示</a>选一个题目。先预测输出，再按播放或拖动进度条。点击图上的节点可以跳到这次运行对应的位置，重复执行的节点可逐次切换。点击输入或输出变量查看数值。网页展示课程脚本在 CPU 上实际运行的记录。想改输入就下载单题程序，或用本地学习启动器的「算法演示」打开笔记本。</p>
  <h2>读懂算法结构</h2><p>从<a href="#atlas">算法结构图</a>里选一章，或在课程页切换本章的结构图。图上 A、B、D、S 分别标记逐步写法、AI 实战写法、演示和准备代码，每段行号从 1 开始。点模块定位代码，点行号反查模块，重复点同一行可轮换对应的步骤。紫色虚线表示回到前面的步骤，绿色折线表示跨层传递。点图中任一模块，或用左右按钮逐个看解读。手机可用「放大阅读」拖动大图。读图自测会让你试着改一条连接，想清楚它会影响什么。</p>
  <h2>怎样看图</h2><p>每课都有一组三步图解。用手遮住最后一格，算出答案再核对。展开“想一想”检查换了输入是否还会做。第 01～99 课还能逐行回放 A 版的第一组输入。遇到图表时先辨认坐标、图例或灰度，再把观察结果和图下的解读对照起来。小算例和实验图有时使用不同的输入。</p>
  <h2>换设备继续学</h2><p>公开课程可直接使用，默认进度存在当前浏览器。站主的个人同步空间只向配对设备开放。先在自己的「编程学习」桌面启动器中选「设备同步 → 新设备配对 → 生成配对码」。手机扫码后点「确认配对」，或在<a href="#mine">我的学习</a>里输入配对码。每台设备单独配对。其他访客请用本机保存功能。</p>
@@ -261,8 +262,8 @@ document.addEventListener('click',e=>{
 function render(){
  let [route='home',id]=location.hash.slice(1).split('/');route=route||'home'
  current=null
- document.querySelectorAll('header a').forEach(a=>a.classList.toggle('active',a.hash==='#'+({lesson:'courses',project:'projects',map:'atlas'}[route]||route)))
- ;({home,courses,atlas:atlasUI.route,map:codeReader.page,projects:projectList,lab,mine,help,lesson:()=>show(lessons[+id-1]),project:()=>show(projects.find(x=>x.id===id))}[route]||home)(id)
+ document.querySelectorAll('header a').forEach(a=>a.classList.toggle('active',a.hash==='#'+({lesson:'courses',project:'projects',map:'atlas',flows:'atlas'}[route]||route)))
+ ;({home,courses,atlas:atlasUI.route,flows:flowPlayer.directory,map:codeReader.page,projects:projectList,lab,mine,help,lesson:()=>show(lessons[+id-1]),project:()=>show(projects.find(x=>x.id===id))}[route]||home)(id)
  document.title=route==='home'?'像素教室 · Python 与计算机视觉':(main.querySelector('h1')?.textContent||'课程')+' · 像素教室'
  window.scrollTo(0,0)
 }
