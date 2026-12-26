@@ -81,3 +81,64 @@
 
 #atlasQuery{background:white;padding:12px 16px;border:1px solid #d6d4e8;border-radius:12px;width:100%;margin-bottom:20px;color:#392d64}
 #atlasQuery::placeholder{color:#676986;font-size:.93rem}
+
+.atlasgrid [hidden],.codemap[hidden]{display:none!important}
+.submaps{margin-top:12px;border-top:1px solid var(--line);padding-top:13px}
+.submaps summary,.maplinks summary{font-weight:650;color:#5435b0;cursor:pointer}
+.submaps a{line-height:1.52;justify-content:start;gap:9px;padding:9px 0}
+.submaps a b{font-variant-numeric:tabular-nums;color:#656184;font-size:.85rem}
+.submaps span{margin-left:auto}
+.submaps summary:hover,.submaps a:hover,.maplinks a:hover{text-decoration:underline}
+#atlasEmpty{margin:0 0 20px;color:#61538e}
+.choose-map,.maplinks,.maplinks>div,.cm-tabs,.cm-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.choose-map{margin-bottom:10px}
+.choose-map a,.cm-tabs button{color:#5134a8;background:#f1edff;border:1px solid #e3dafc;padding:8px 12px;border-radius:10px;font-size:.91rem;text-align:left;line-height:1.5}
+.choose-map a[aria-current=true],.cm-tabs button[aria-pressed=true]{background:#5736b5;color:white;border-color:#5736b5}
+.map-panel .archbar>span{font-size:.9rem;color:#615879}
+.maplinks{border-top:1px dashed #dad2f2;padding-top:16px;margin-top:16px;color:#49405e;font-size:.91rem}
+details.maplinks{display:block}
+.maplinks>div{margin-top:12px}
+.maplinks a{color:#5134a8;padding:5px 9px;background:#f6f4ff;border-radius:6px}
+.archbody.mapped{grid-template-columns:minmax(0,1fr) minmax(276px,40%)}
+.archbody.mapped .archcanvas svg{max-height:590px}
+.archbody.mapped .archcanvas{align-self:start}
+.archdialog .archbody.mapped .archcanvas svg{min-width:580px;max-height:none}
+.archbody :is(.archcanvas,.inspector,.archinfo,.codemap){min-width:0}
+.archbody:not(.mapped) .inspector{position:sticky;top:80px}
+.cm-sample,.quick-cm{border-top:1px solid #dad2f2;margin-top:10px;padding-top:10px;font-size:.87rem;line-height:1.55}
+.quick-cm{display:grid;gap:6px}
+.quick-cm button,.cm-sample pre{display:block;text-align:left;background:#fff;border:1px solid #ded7f7;color:#282544;border-radius:8px;padding:9px 10px;width:100%;min-width:0;max-width:100%;line-height:1.5}
+.cm-sample pre,.quick-cm code{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font:500 .86rem/1.56 Consolas,"Microsoft YaHei",monospace}
+.cm-sample button,.quick-cm span{display:block;color:#5435b0;font-weight:bold;margin-bottom:3px}
+.quick-cm button:hover{border-color:#7848de}
+.codemap{grid-column:1/-1;overflow:hidden;margin-top:1px}
+.cm-tabs{margin:0 0 9px;gap:6px}
+.cm-tabs button{font-size:.84rem;min-height:36px;padding:7px 10px}
+.cm-tabs b{margin-left:3px;font-variant-numeric:tabular-nums}
+.cm-top{justify-content:space-between;padding:10px 14px;color:#eceaff;background:#332f51;font-size:.86rem;border-radius:11px 11px 0 0}
+.cm-top button{font-weight:600;color:#fff}
+.cm-source{position:relative;background:#211e38;color:#fff;overflow:auto;max-height:328px;padding:9px 0 12px;border-radius:0 0 11px 11px;scrollbar-color:#7d769f #292344}
+.cm-line{display:flex;gap:12px;align-items:baseline;min-width:100%;text-align:left;line-height:1.7;padding:3px 13px 3px 0;border:0;border-left:4px solid transparent;width:100%;color:#dddbea}
+.cm-line code,.cm-line .ln{font:500 .91rem/1.65 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.cm-line .ln{color:#9994b5;flex:0 0 3.7ch;white-space:nowrap;user-select:none;text-align:right}
+button.cm-line .ln{color:#c4b5ff;text-decoration:underline;text-underline-offset:3px}
+.cm-line.chosen{background:#423573;border-left-color:#c5aeff;color:white}
+.cm-line.chosen .ln{font-weight:bold;color:white}
+button.cm-line:hover,button.cm-line:focus-visible{background:#57478a}
+.cm-line .str{color:#b1f5df}.cm-line .keyword{color:#ffd2ff}.cm-line .number{color:#ffdf9d}.cm-line .comment{color:#c4c9d9}
+.cm-guide{margin-top:8px;color:#655f80;font-size:.85rem;line-height:1.7}
+.cm-guide button{margin-left:6px;padding:3px 6px;border-radius:6px;background:#f1edff;color:#5134a8}
+@media(max-width:880px){
+ .archbody.mapped{grid-template-columns:minmax(0,1fr)}
+ .archbody:not(.mapped) .inspector{position:static}
+ .archdialog .archinfo{max-height:34dvh}
+ .archdialog .archbody{padding-bottom:12px}
+ .cm-tabs button{padding:7px 9px;font-size:.83rem}
+ .cm-line{gap:8px;padding-right:8px}
+ .cm-line code,.cm-line .ln{font-size:.84rem}
+ .cm-line .ln{flex-basis:3.55ch}
+ .cm-source{max-height:320px}
+ .map-panel .archbar{font-size:.86rem}
+ .quick-cm code{font-size:.84rem}
+}
+

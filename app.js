@@ -140,7 +140,7 @@ function mine(){
 function help(){
  main.innerHTML=`<article class="reading prose"><h1>学习指南</h1>
  <p>第一次写代码，先从<a href="#lesson/1">第 01 课</a>开始。已经能用循环和条件判断，可以先试<a href="#lesson/4">第 04 课</a>的六格小图。</p>
- <h2>读懂算法结构</h2><p>从<a href="#atlas">算法结构图</a>里选一章，或在课程页切换本章的结构图。先找到输入，顺着箭头追到输出。点图中任一模块，或用左右按钮逐个看解读。手机可用「放大阅读」拖动大图。读图自测会让你试着改一条连接，想清楚它会影响什么。</p>
+ <h2>读懂算法结构</h2><p>从<a href="#atlas">算法结构图</a>里选一章，或在课程页切换本章的结构图。图上 A、B、D、S 分别标记逐步写法、AI 实战写法、演示和准备代码，每段行号从 1 开始。点模块定位代码，点行号反查模块，重复点同一行可轮换对应的步骤。紫色虚线表示回到前面的步骤，绿色折线表示跨层传递。点图中任一模块，或用左右按钮逐个看解读。手机可用「放大阅读」拖动大图。读图自测会让你试着改一条连接，想清楚它会影响什么。</p>
  <h2>怎样看图</h2><p>每课都有一组三步图解。用手遮住最后一格，算出答案再核对。展开“想一想”检查换了输入是否还会做。第 01～99 课还能逐行回放 A 版的第一组输入。遇到图表时先辨认坐标、图例或灰度，再把观察结果和图下的解读对照起来。小算例和实验图有时使用不同的输入。</p>
  <h2>换设备继续学</h2><p>公开课程可直接使用，默认进度存在当前浏览器。站主的个人同步空间只向配对设备开放。先在自己的「编程学习」桌面启动器中选「设备同步 → 新设备配对 → 生成配对码」。手机扫码后点「确认配对」，或在<a href="#mine">我的学习</a>里输入配对码。每台设备单独配对。其他访客请用本机保存功能。</p>
  <p>配对后，最近课次、收藏、完成、自评和文字笔记会加密同步。笔记按设备保留各自最新一版。切换前等到出现“已加密同步”，断网后会等联网再试。代码格、文件和聊天内容不会自动上传。解除配对后，本机仍保留已下载的记录。请勿在公用电脑上配对。</p>
@@ -164,7 +164,7 @@ async function notebook(x){
  let book={nbformat:4,nbformat_minor:4,metadata:{kernelspec:{name:'python3',display_name:'Python 3 (ipykernel)',language:'python'}},cells:[
  md('# '+x.title+'\n\n'+x.aim+'\n\n'+x.theory+'\n\n先运行工具和输入格，尝试独立作答。'),tools,py(x.setup+'\n'+x.examples),
  py(x.stub),py('check(mine, lab_cases)'),md('## A · 逐步写法'),py(x.a+'\n\ncheck(step, lab_cases)'),...(x.id<40?[py('trace_steps(step, lab_cases[0])')]:[]),md('## B · AI 实战写法'),py(x.b+'\n\ncheck(smart, lab_cases)'),md(plain(x.compare)),...(x.demo?[py(x.demo)]:[]),md('## 换题练习\n\n'+plain(x.practice)),py('# 在这里验证你的想法'),md('<details><summary>参考分析</summary>\n\n'+plain(x.answer)+'\n\n</details>')]}
- book.cells.splice(1,0,await atlasUI.cell(x),await visualCell(x.id))
+ book.cells.splice(1,0,...await codeReader.cells(x),await atlasUI.cell(x),await visualCell(x.id))
  download(new Blob([JSON.stringify(book)],{type:'application/x-ipynb+json'}),num(x.id)+'-'+x.title+'.ipynb')
 }
 function download(blob,name){
@@ -261,8 +261,8 @@ document.addEventListener('click',e=>{
 function render(){
  let [route='home',id]=location.hash.slice(1).split('/');route=route||'home'
  current=null
- document.querySelectorAll('header a').forEach(a=>a.classList.toggle('active',a.hash==='#'+({lesson:'courses',project:'projects'}[route]||route)))
- ;({home,courses,atlas:atlasUI.route,projects:projectList,lab,mine,help,lesson:()=>show(lessons[+id-1]),project:()=>show(projects.find(x=>x.id===id))}[route]||home)(id)
+ document.querySelectorAll('header a').forEach(a=>a.classList.toggle('active',a.hash==='#'+({lesson:'courses',project:'projects',map:'atlas'}[route]||route)))
+ ;({home,courses,atlas:atlasUI.route,map:codeReader.page,projects:projectList,lab,mine,help,lesson:()=>show(lessons[+id-1]),project:()=>show(projects.find(x=>x.id===id))}[route]||home)(id)
  document.title=route==='home'?'像素教室 · Python 与计算机视觉':(main.querySelector('h1')?.textContent||'课程')+' · 像素教室'
  window.scrollTo(0,0)
 }

@@ -10,25 +10,15 @@ const atlasUI=(()=>{
  }
  function directory(){
    main.innerHTML=`<div class="atlas-intro"><div><h1>算法结构图</h1>
-   <p class="lead">28 章 · ${total} 张图。沿箭头追踪数据，点模块查看它怎样改变输入。</p></div>
-   <div class="buttons"><a href="architecture.zip" download class="btn alt">${icon('download')}下载全套图集</a><a href="${link(21)}" class="btn primary">${icon('grid')}读懂 Transformer</a></div></div>
-   <input type="search" id="atlasQuery" placeholder="按章号或算法名查图，例如 21、Attention、U-Net" aria-label="按章号或算法名查图">
+   <p class="lead">300 课 · ${codeReader.size} 张逐课图 · ${total} 张章节总览。点模块读代码，点行号找模块。</p></div>
+   <div class="buttons"><a href="architecture.zip" download class="btn alt">${icon('download')}章节图包</a><a href="algorithms.zip" download class="btn alt">${icon("download")}算法图与代码</a><a href="${link(21)}" class="btn primary">${icon('grid')}读懂 Transformer</a></div></div>
+   <input type="search" id="atlasQuery" placeholder="输入章号、三位课号或算法名，如 21、220、U-Net" aria-label="按章号或算法名查图">
    <p id="atlasEmpty" hidden>没有匹配的结构图，请更换关键词。</p>
    <div class="atlasgrid">${all.map(([ch,diagrams])=>`<section>
    <a href="${link(ch)}"><div class="atlasposter">${diagrams[0].svg}</div>
    <h2><span>${num(ch)}</span>${esc(chapters[ch-1].title)}</h2></a>
    ${diagrams.map((d,k)=>`<a class="atlasitem" href="${link(ch,k)}">${esc(d.title)}<span>↗</span></a>`).join('')}</section>`).join('')}</div>`
-   const cards=main.querySelectorAll('.atlasgrid section')
-   const normalize=s=>s.toLowerCase().replace(/[\s_·-]/g,'')
-   $('#atlasQuery').oninput=e=>{
-     const q=normalize(e.target.value)
-     all.forEach(([ch,ds],i)=>{
-       const indexed=chapters[ch-1].title+' '+ds.map(d=>[d.title,d.lead,...d.sources.map(s=>s[0])].join(' ')).join(' ')
-       const found=/^\d+$/.test(q)?+ch===+q:normalize(indexed).includes(q)
-       cards[i].hidden=!found
-     })
-     $('#atlasEmpty').hidden=Array.from(cards).some(c=>!c.hidden)
-   }
+   codeReader.addIndex(main)
  }
  function route(id){
    let ch=Number(id),k=Number(location.hash.split('/')[2]||1)-1
@@ -37,7 +27,7 @@ const atlasUI=(()=>{
    main.innerHTML=`<article class="atlaspage">
     <div class="crumb"><a href="#atlas">全部结构图</a>　/　第 ${num(ch)} 章　${esc(c.title)}</div>
     <h1>算法结构图</h1><div id="diagramHost"></div>
-    <div class="pages"><a href="${ch>1?link(ch-1):'#atlas'}">${ch>1?'上一章':'结构图目录'}</a><a href="#atlas">全部 ${total} 张图</a><a href="${ch<28?link(ch+1):'#atlas'}">${ch<28?'下一章':'结构图目录'}</a></div></article>`
+    <div class="pages"><a href="${ch>1?link(ch-1):'#atlas'}">${ch>1?'上一章':'结构图目录'}</a><a href="#atlas">全部 ${codeReader.size+total} 张图</a><a href="${ch<28?link(ch+1):'#atlas'}">${ch<28?'下一章':'结构图目录'}</a></div></article>`
    mount($('#diagramHost'),ch,k,true)
  }
  function intro(ch){
@@ -45,7 +35,7 @@ const atlasUI=(()=>{
    return `<a class="chaptermap" href="${link(ch)}"><div class="miniposter">${drawings[0].svg}</div><div><strong>本章结构图 · ${drawings.length} 张</strong><span>${esc(drawings[0].title)}</span></div><b>查看 ↗</b></a>`
  }
  function mount(host,ch,k,solo=false){
-   const ds=architecture[ch], d=ds[k]
+   const ds=architecture[ch], d={...ds[k],chapterKey:ch+'/'+(k+1)}
    host.innerHTML=`<section class="archpanel">
      <div class="archbar"><a href="#atlas">${icon('grid')}第 ${num(ch)} 章 · 结构图</a>
       ${ds.length>1?`<select aria-label="切换本章结构图">${ds.map((f,n)=>`<option value="${n}" ${n===k?'selected':''}>${n+1} / ${ds.length}　${esc(f.title)}</option>`).join('')}</select>`:''}</div>
@@ -63,7 +53,11 @@ const atlasUI=(()=>{
      if(solo) location.hash=link(ch,+sel.value)
      else {mount(host,ch,+sel.value);host.querySelector('select').focus({preventScroll:true})}
    }
-   host.querySelector('[data-export]').onclick=()=>download(new Blob([d.svg],{type:'image/svg+xml;charset=utf-8'}),'结构图-'+num(ch)+'-'+num(k+1)+'.svg')
+   codeReader.chapter(host,d)
+   bind(host,d,'结构图-'+num(ch)+'-'+num(k+1)+'.svg')
+ }
+ function bind(host,d,filename){
+   host.querySelector('[data-export]').onclick=()=>download(new Blob([d.svg],{type:'image/svg+xml;charset=utf-8'}),filename)
    const reader=explore(host.querySelector('.archbody'),d)
    host.querySelector('[data-expand]').onclick=()=>{
      const dlg=document.createElement('dialog')
@@ -88,6 +82,7 @@ const atlasUI=(()=>{
    const nodes=[...pane.querySelectorAll('[data-node]')],edges=[...pane.querySelectorAll('[data-edge]')]
    const [back,next]=body.querySelectorAll('.archsteps button')
    let current=start
+   const sync=codeReader.bind(body,d,display)
    function display(n,follow=false){
      current=n
      const [key,name,detail]=d.notes[n]
@@ -95,6 +90,7 @@ const atlasUI=(()=>{
      back.disabled=n===0
      next.disabled=n===nodes.length-1
      note.innerHTML=`<h3>${esc(name.replaceAll('\n',' · '))}</h3><p>${esc(detail)}</p>`
+     sync(n)
      nodes.forEach((g,i)=>g.setAttribute('aria-pressed',i===n?'true':'false'))
      edges.forEach(e=>e.classList.toggle('lit',e.dataset.edge.split(' ').includes(key)))
      if(full&&follow){
@@ -116,11 +112,13 @@ const atlasUI=(()=>{
    return {get:()=>current,jump:display}
  }
  function attach(x){
+   if(!x.after)return codeReader.mount(x)
    const id=x.after||x.id,ch=lessons[id-1].ch
    mount($('#diagramHost'),ch,pick(ch,id))
  }
  async function cell(x){
-   const d=architecture[x.ch][pick(x.ch,x.id)]
+   const chosen=pick(x.ch,x.id)
+   const d=architecture[x.ch][chosen]
    const image=new Image()
    const blob=URL.createObjectURL(new Blob([d.svg],{type:'image/svg+xml'}))
    const canvas=document.createElement('canvas')
@@ -129,11 +127,11 @@ const atlasUI=(()=>{
      canvas.width=image.naturalWidth*2;canvas.height=image.naturalHeight*2
      canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
    }finally{URL.revokeObjectURL(blob)}
-   const text=['## 本章结构图 · '+d.title,d.lead,'![算法结构图](attachment:architecture.png)',
+   const text=['## 本章结构图 · '+d.title,d.lead,'[查看本章图的代码对照]('+location.origin+location.pathname+link(x.ch,chosen)+')','![算法结构图](attachment:architecture.png)',
      '<details><summary>逐模块解读</summary>\n\n'+d.notes.map(([,n,t],i)=>(i+1)+'. **'+esc(n.replaceAll('\n',' · '))+'**　'+esc(t)).join('\n\n')+'\n\n</details>',
      '**读图自测**　'+esc(d.quiz[0]),'<details><summary>核对答案</summary>\n\n'+esc(d.quiz[1])+'\n\n</details>',
      ...d.sources.map(([t,u])=>'['+t+']('+u+')')]
    return {cell_type:'markdown',metadata:{},source:text.join('\n\n'),attachments:{'architecture.png':{'image/png':canvas.toDataURL('image/png').split(',')[1]}}}
  }
- return {intro,route,attach,cell}
+ return {intro,route,attach,cell,bind}
 })()
