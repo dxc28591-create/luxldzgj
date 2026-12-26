@@ -10,8 +10,8 @@ const atlasUI=(()=>{
  }
  function directory(){
    main.innerHTML=`<div class="atlas-intro"><div><h1>算法结构图</h1>
-   <p class="lead">300 课 · ${codeReader.size} 张逐课图 · ${total} 张章节总览。点模块读代码，点行号找模块。</p></div>
-   <div class="buttons"><a class="btn primary" href="#flows">${icon("play")}算法演示 · 106 题</a><a href="architecture.zip" download class="btn alt">${icon('download')}章节图包</a><a href="algorithms.zip" download class="btn alt">${icon("download")}算法图与代码</a><a href="${link(21)}" class="btn primary">${icon('grid')}读懂 Transformer</a></div></div>
+   <p class="lead">300 课 · ${codeReader.size} 张可编辑、可重算的逐课图 · ${total} 张章节总览。点模块读代码，点行号找模块。</p></div>
+   <div class="buttons"><a class="btn primary" href="#flows">${icon("play")}章节演示 · 106 题</a><a href="architecture.zip" download class="btn alt">${icon('download')}章节图包</a><a href="algorithms.zip" download class="btn alt">${icon("download")}算法图与代码</a><a href="${link(21)}" class="btn primary">${icon('grid')}读懂 Transformer</a></div></div>
    <input type="search" id="atlasQuery" placeholder="输入章号、三位课号或算法名，如 21、220、U-Net" aria-label="按章号或算法名查图">
    <p id="atlasEmpty" hidden>没有匹配的结构图，请更换关键词。</p>
    <div class="atlasgrid">${all.map(([ch,diagrams])=>`<section>
@@ -59,7 +59,15 @@ const atlasUI=(()=>{
  }
  function bind(host,d,filename){
    host.querySelector('[data-export]').onclick=()=>download(new Blob([d.svg],{type:'image/svg+xml;charset=utf-8'}),filename)
-   const reader=explore(host.querySelector('.archbody'),d)
+   const body=host.querySelector('.archbody')
+   let reader=explore(body,d)
+   if(d.id||flowData[d.chapterKey])liveLab.mount(body,d,()=>reader.pause?.(),(run,auto)=>{
+     reader.pause?.()
+     d.run=run
+     body.querySelector('.codemap')?.remove()
+     reader=explore(body,d)
+     if(auto&&run?.events.length>1)body.querySelector('[data-play]').click()
+   })
    host.querySelector('[data-expand]').onclick=()=>{
      reader.pause?.()
      const dlg=document.createElement('dialog')
@@ -76,7 +84,8 @@ const atlasUI=(()=>{
    }
  }
  function explore(body,d,start=0,full=false){
-   if(flowData[d.chapterKey])return flowPlayer.explore(body,d,start,full)
+   if(d.run||flowData[d.chapterKey])return flowPlayer.explore(body,d,start,full)
+   body.classList.remove("flow-mode")
    body.innerHTML=`<div class="archcanvas">${d.svg}</div>
      <div class="inspector"><div class="stephint">点击图中模块，或按顺序读图</div>
      <div class="archsteps"><button aria-label="上一个模块">←</button><output></output><button aria-label="下一个模块">→</button></div>

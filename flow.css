@@ -87,3 +87,67 @@
  .flow-controls select,.flow-controls button{font-size:.78rem;padding:5px 7px}
  .flow-controls input{flex:1 0 60%}
 }
+
+/* 每课重算 */
+.live-subtitle{margin:30px 0 0;font-size:1.28rem}
+.live-directory,.live-top,.live-options,.live-actions,.live-result{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.live-directory{margin:22px 0 12px;border:1px solid #cde8e2;background:#f2fcfa;border-radius:16px;padding:20px;align-items:flex-end}
+.live-directory h2{font-size:1.23rem;margin:0;color:#143d44}
+.live-directory p{margin:0;color:#33635f;font-size:.9rem}
+.live-directory label{display:block;min-width:0;flex:1;color:#215a55;font-weight:600;font-size:.87rem}
+.live-directory label+label{flex:1.75}
+.live-directory a.btn{background:#06766f;color:white;min-height:44px}
+.live-editor [hidden],.live-directory [hidden]{display:none!important}
+.live-directory :is(input,select),.live-editor :is(input:not([type=checkbox]),select,textarea){
+ display:block;width:100%;min-width:0;max-width:100%;margin:5px 0 0;padding:9px 10px;border:1px solid #c6d9d9;border-radius:8px;color:#1e3344;background:white;font:400 .91rem/1.55 Consolas,"Microsoft YaHei",monospace
+}
+.live-editor :is(input,textarea,button,select):focus-visible,.live-directory :is(input,select):focus-visible{outline:3px solid #9fdddc;outline-offset:1px}
+.archpanel .live-heading{color:#252047;font-size:1.18rem;margin:12px 0}
+.live-editor{border:1px solid #ccdfeb;border-radius:13px;padding:16px 18px;margin:12px 0;background:linear-gradient(135deg,#f6faff,#effbf8);min-width:0}
+.live-top{gap:7px 16px;color:#21506b;font-size:.86rem}
+.live-top>b{font-size:1.04rem;color:#123f4c}.live-top>span{color:#16675f}
+.live-top a{margin-left:auto}.live-top a,.live-top button,.live-actions button[type=button],.flow-result [data-return]{color:#5642b5;font-weight:600}
+.live-options{font-size:.88rem;color:#44536e;line-height:1.65;margin-top:8px}
+.live-options span{flex:1 1 15em;overflow-wrap:anywhere}
+.live-options label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.live-options select{width:auto;padding:4px 8px;margin:0}
+.live-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 13px;margin:11px 0 5px}
+.live-fields label{display:block;min-width:0}
+.live-fields .live-wide{grid-column:span 2}
+.live-fields .live-wide:only-child{grid-column:1/-1}
+.live-fields label span{color:#203554;font:600 .96rem/1.3 Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere}
+.live-fields small{font:400 .8rem/1.4 "Microsoft YaHei",sans-serif;color:#52627c}
+.live-editor .live-fields textarea{white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;min-height:58px;tab-size:2;scrollbar-width:thin}
+.live-help,.live-status,.flow-hint{font-size:.84rem;color:#5d657c;overflow-wrap:anywhere}
+.live-actions{margin-top:12px;gap:12px 18px;font-size:.91rem}
+.live-actions .btn{min-height:40px;padding:8px 16px;background:#03796f}
+.live-actions label{font-size:.86rem;color:#345567;display:flex;align-items:center;gap:4px}
+.live-actions input{accent-color:#03796f}
+.live-status{margin-top:10px;color:#26605f}.live-status.live-error{font-weight:600;color:#ab391a}
+.live-result{padding:10px 12px;border:1px solid #cce6e0;border-radius:9px;background:white;gap:10px;flex-wrap:nowrap;align-items:baseline}
+.live-result b{font-size:.85rem;color:#12665d;flex-shrink:0}.live-result code{font-size:.9rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;max-height:106px;overflow:auto}
+.live-answer{scroll-margin-top:85px}.live-answer:not(:empty){margin-top:8px}
+.live-changes{padding:7px 0 0;font-size:.89rem;color:#364d70}
+.live-changes summary{padding:5px 0;color:#5635a1;font-size:.89rem;cursor:pointer}
+.live-changes div{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.archcanvas .flow-skipped:not([aria-pressed=true]){opacity:.46;filter:grayscale(.75)}
+.archcanvas .flow-skipped:focus-visible,.archcanvas .flow-skipped:hover{opacity:.88}
+.archbody .flow-result,.flow-why{overflow-wrap:anywhere}
+.flow-result [data-return]{padding:6px 0}
+.flow-diagram .flow-caption{overflow-wrap:anywhere}
+@media(max-width:880px){
+ .live-directory{align-items:stretch;display:grid;grid-template-columns:minmax(0,1fr)}
+ .live-directory a.btn{justify-content:center}
+ .live-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .live-editor{padding:13px}
+ .live-actions{gap:9px 13px}
+}
+@media(max-width:480px){
+ .live-top a{margin-left:0}.live-top{gap:4px 12px}
+ .live-editor :is(input:not([type=checkbox]),select,textarea){font-size:16px}
+ .live-result{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+ .live-editor{margin:12px -4px}
+ .live-fields{gap:8px}
+ .live-fields .live-wide{grid-column:1/-1}
+}
+

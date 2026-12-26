@@ -75,7 +75,7 @@ const codeReader=(()=>{
    mount(x,n,true)
  }
  function mount(x,n=1,solo=false){
-   const id=x.id,gs=groups[id],d=gs[n-1],host=$('#diagramHost')
+   const id=x.id,gs=groups[id],d={...gs[n-1]},host=$('#diagramHost')
    const old=architecture[x.ch]
    const matched=old.map((g,i)=>[g,i]).filter(([g])=>g.lo<=id&&g.hi>=id)
    const cross=matched.length?matched:old.map((g,i)=>[g,i])
@@ -85,7 +85,7 @@ const codeReader=(()=>{
      <div class="archtools"><button data-expand>放大阅读</button><button data-export>下载 SVG</button>
        <a href="${solo?'#lesson/'+id:jump(id,n)}">${solo?'进入第 '+num3(id)+' 课':'单独打开'} ↗</a>
      </div>
-     <div class="archbody"></div>
+     <h3 class="live-heading">${esc(d.title)}</h3><div class="archbody"></div>
      <div class="maplinks"><b>本章总览</b>${cross.map(([g,i])=>`<a href="#atlas/${x.ch}/${i+1}">${flowData[x.ch+"/"+(i+1)]?"▶ 演示 · ":""}${esc(g.title)} ↗</a>`).join('')}</div>
    </section>`
    if(!solo)host.querySelectorAll('[data-map]').forEach(btn=>btn.onclick=e=>{
